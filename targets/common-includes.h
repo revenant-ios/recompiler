@@ -1,0 +1,67 @@
+#include <stdio.h>
+#include <assert.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <dlfcn.h>
+#include <errno.h>
+#include <time.h>
+#include <ctype.h>
+#include <pthread.h>
+#include <semaphore.h>
+#include <termios.h>
+#include <syslog.h>
+#include <poll.h>
+#include <dirent.h>
+#include <libgen.h>
+#include <spawn.h>
+#include <wchar.h>
+#include <wctype.h>
+#include <langinfo.h>
+#include <iconv.h>
+#include <zlib.h>
+#include <sqlite3.h>
+#include <resolv.h>
+#include <netdb.h>
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <sys/stat.h>
+#include <sys/statvfs.h>
+#include <sys/mman.h>
+#include <sys/sysctl.h>
+#include <sys/mount.h>
+#include <sys/event.h>
+#include <sys/time.h>
+#include <sys/ioctl.h>
+#include <sys/utsname.h>
+#include <sys/wait.h>
+#include <mach/mach.h>
+#include <mach/mach_time.h>
+#include <mach-o/dyld.h>
+#include <mach-o/getsect.h>
+#include <CommonCrypto/CommonCrypto.h>
+#include <CommonCrypto/CommonRandom.h>
+#include <objc/runtime.h>
+#include <objc/objc-sync.h>
+
+#include <stdarg.h>
+extern void *__memcpy_chk(void *, const void *, __SIZE_TYPE__, __SIZE_TYPE__);
+extern void *__memmove_chk(void *, const void *, __SIZE_TYPE__, __SIZE_TYPE__);
+extern void *__memset_chk(void *, int, __SIZE_TYPE__, __SIZE_TYPE__);
+extern char *__strcpy_chk(char *, const char *, __SIZE_TYPE__);
+extern char *__strcat_chk(char *, const char *, __SIZE_TYPE__);
+extern __SIZE_TYPE__ __strlcpy_chk(char *, const char *, __SIZE_TYPE__, __SIZE_TYPE__);
+extern __SIZE_TYPE__ __strlcat_chk(char *, const char *, __SIZE_TYPE__, __SIZE_TYPE__);
+extern char *__strncpy_chk(char *, const char *, __SIZE_TYPE__, __SIZE_TYPE__);
+extern char *__strncat_chk(char *, const char *, __SIZE_TYPE__, __SIZE_TYPE__);
+
+typedef unsigned long long malloc_type_id_t;
+extern void *malloc_type_malloc(__SIZE_TYPE__ size, malloc_type_id_t type_id);
+extern void *malloc_type_calloc(__SIZE_TYPE__ count, __SIZE_TYPE__ size, malloc_type_id_t type_id);
+extern void *malloc_type_realloc(void *ptr, __SIZE_TYPE__ size, malloc_type_id_t type_id);
+extern void *malloc_type_aligned_alloc(__SIZE_TYPE__ alignment, __SIZE_TYPE__ size, malloc_type_id_t type_id);
+
+#include <CoreFoundation/CoreFoundation.h>
+extern CFTypeRef MGCopyAnswer(CFStringRef question);
