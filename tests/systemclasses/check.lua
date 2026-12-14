@@ -129,7 +129,7 @@ function main(out, ...)
 
     corpus.ios(e, {"-fuse-ld=" .. e.ld, "-Wl,-no_objc_category_merging", "-O2", "-w", "-fobjc-arc", "-dynamiclib", "-install_name", "@rpath/SCFixture.dylib",
                    "-framework", "Foundation", "-framework", "QuartzCore", "-I", here, path.join(here, "fixture.m"), "-o", o("SCFixture.dylib")})
-    io.writefile(o("includes.h"), string.format('#include "%s"\n#include "%s"\n', path.join(e.recompiler, "include", "uikit-includes.h"), path.join(here, "SCFixture.h")))
+    io.writefile(o("includes.h"), string.format('#include "%s"\n#include "%s"\n', path.join(e.root, "include", "uikit-includes.h"), path.join(here, "SCFixture.h")))
     if not opt.device_only then
         host_part(e, corpus, translate, o, here)
     end
@@ -144,8 +144,8 @@ function main(out, ...)
         end
     end
     local fixed = translated(corpus, translate, o, "device", folder, false)
-    local sources = {path.join(here, "host.m"), path.join(e.recompiler, "src", "loader", "xl_loader.c")}
-    corpus.armv7(e, table.join({"-O2", "-w", "-fobjc-arc", "-I", path.join(e.recompiler, "include"), "-framework", "Foundation"}, sources, {"-o", o("host")}))
+    local sources = {path.join(here, "host.m"), path.join(e.root, "src", "loader", "xl_loader.c")}
+    corpus.armv7(e, table.join({"-O2", "-w", "-fobjc-arc", "-I", path.join(e.root, "include"), "-framework", "Foundation"}, sources, {"-o", o("host")}))
     corpus.sign(e, o("host"))
 
     local device = corpus.device()

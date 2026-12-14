@@ -84,7 +84,7 @@ function main(out, ...)
         return path.join(out, file)
     end
     local source = path.join(os.scriptdir(), "main.c")
-    local runtime = path.join(e.root, "recompiler", "src", "runtime")
+    local runtime = path.join(e.root, "src", "runtime")
     local program, binary = o("llscpair"), o("llscpair-workers-arm64")
     if not options.device_only then
         for _, name in ipairs({"llscpair", "llscpair-workers-arm64", "llscpair-mac", "out.bc", "out.ll", "xlate.log", "coverage.log", "coverage.txt", "lifted-host.o",
@@ -287,7 +287,7 @@ function main(out, ...)
             corpus.fail("the pair store compiled for armv7 has %d calls of thread_switch and %d of its refusal where one of each is its whole shape", waits, refusals)
         end
         print("ok: for armv7 the lifted code calls the pair store, whose lock is an inline ldrex and strex, and nothing asks for an atomic library call")
-        translate.translate(program, path.join(e.recompiler, "include", "common-includes.h"), o("xl"))
+        translate.translate(program, path.join(e.root, "include", "common-includes.h"), o("xl"))
     end
     if options.host_only then
         print("ok (host part)")

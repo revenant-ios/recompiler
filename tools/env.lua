@@ -24,7 +24,7 @@ local function targetfile(name)
         table.insert(sources, path.absolute(source, os.projectdir()))
     end
     if name == "xlate" then
-        table.join2(sources, os.files(path.join(os.projectdir(), "recompiler", "src", "xlate", "*.h")))
+        table.join2(sources, os.files(path.join(os.projectdir(), "src", "xlate", "*.h")))
     end
     local newer = import("fresh", {rootdir = os.scriptdir(), anonymous = true}).newer_source(file, sources)
     if newer then
@@ -98,7 +98,6 @@ function main()
     end
     local env = {
         root = root,
-        recompiler = path.join(root, "recompiler"),
         builddir = path.absolute(config.builddir(), root),
         xlate = targetfile("xlate"),
         xlgen = targetfile("xlgen"),

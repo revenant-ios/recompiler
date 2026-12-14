@@ -34,8 +34,8 @@ function main(out, ...)
         corpus.fail("the translated library does not register SjLj frames")
     end
 
-    local flags = {"-O2", "-w", "-fobjc-arc", "-I", path.join(e.recompiler, "include"), "-framework", "Foundation", "-framework", "UIKit"}
-    corpus.armv7(e, table.join(flags, {path.join(here, "host.m"), path.join(e.recompiler, "src", "loader", "xl_loader.c"), "-o", o("host")}))
+    local flags = {"-O2", "-w", "-fobjc-arc", "-I", path.join(e.root, "include"), "-framework", "Foundation", "-framework", "UIKit"}
+    corpus.armv7(e, table.join(flags, {path.join(here, "host.m"), path.join(e.root, "src", "loader", "xl_loader.c"), "-o", o("host")}))
     corpus.sign(e, o("host"))
     if opt.host_only then
         print("ok (host part)")

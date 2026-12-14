@@ -302,7 +302,7 @@ local function lifted_oracle(corpus, e, out, cases)
     local object, driver = path.join(out, "lifted-host.o"), path.join(out, "lifted")
     os.execv(path.join(e.llvmbin, "clang"), {"-target", "arm64-apple-macos", "-Wno-override-module", "-O2", "-c", path.join(out, "out.bc"), "-o", object})
     os.execv("cc", {"-O2", "-march=armv8-a+crypto", "-w", "-I", out, path.join(os.scriptdir(), "lifted.c"), object,
-                    path.join(e.root, "recompiler", "src", "runtime", "crypto.c"), path.join(e.root, "recompiler", "src", "runtime", "half.c"),
+                    path.join(e.root, "src", "runtime", "crypto.c"), path.join(e.root, "src", "runtime", "half.c"),
                     "-o", driver})
     local result = os.iorunv(driver, {})
     io.write(result)
@@ -418,7 +418,7 @@ function main(out)
                                                  "-c", o("out.bc"), "-o", o("lifted-armv7.o")})
     local provided, objects = {}, {o("lifted-armv7.o")}
     for _, name in ipairs({"crypto", "half"}) do
-        local runtime = path.join(e.root, "recompiler", "src", "runtime", name .. ".c")
+        local runtime = path.join(e.root, "src", "runtime", name .. ".c")
         os.execv(path.join(e.llvmbin, "clang"), {"-target", "armv7-apple-ios6.0", "-marm", "-isysroot", e.sdk, "-O2", "-Wall", "-Wextra",
                                                      "-c", runtime, "-o", o("runtime-" .. name .. "-armv7.o")})
         os.execv(path.join(e.llvmbin, "clang"), {"-target", "armv7-apple-ios6.0", "-marm", "-isysroot", e.sdk, "-O0", "-w",

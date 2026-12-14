@@ -74,14 +74,14 @@ function main(name, ...)
         end
     end
     for _, relative in ipairs(LOADER_FILES) do
-        local source = path.join(e.recompiler, relative)
+        local source = path.join(e.root, relative)
         if os.isfile(source) then
             os.cp(source, path.join(destination, path.filename(relative)))
         end
     end
     local helper = {}
     for _, relative in ipairs(HELPER_FILES) do
-        local source, leaf = path.join(e.recompiler, relative), path.filename(relative)
+        local source, leaf = path.join(e.root, relative), path.filename(relative)
         if not os.isfile(source) then
             raise("the helper's source %s is missing", source)
         end

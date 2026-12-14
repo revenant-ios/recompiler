@@ -118,7 +118,7 @@ function translate_sdk(e, out, sdk, libs, extra)
         raise("%s has the sha256 %s, not the %s this recipe is written for", sdk, actual, SDK_SHA256)
     end
     local translate = import("translate", {rootdir = os.scriptdir(), anonymous = true})
-    io.writefile(path.join(out, "includes.h"), string.format(INCLUDES, path.join(e.recompiler, "include", "swiftdemo-includes.h")))
+    io.writefile(path.join(out, "includes.h"), string.format(INCLUDES, path.join(e.root, "include", "swiftdemo-includes.h")))
     local images = {}
     local replaces = {"/usr/lib/libc++.1.dylib=" .. path.join(libs, "libc++.1.dylib")}
     for _, file in ipairs(RUNTIME_LIBRARIES) do

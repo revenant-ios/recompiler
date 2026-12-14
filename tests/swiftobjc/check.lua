@@ -31,7 +31,7 @@ function main(out, ...)
         local swift, layouts = corpus.swift()
         os.execv(path.join(swift, "bin", "swiftc"), {"-target", "arm64-apple-ios12.0", "-sdk", e.sdk, "-Xfrontend", "-read-legacy-type-info-path=" .. layouts,
                                                      "-runtime-compatibility-version", "none", "-o", path.join(out, "fixture-arm64"), path.join(os.scriptdir(), "fixture.swift")})
-        local includes = path.join(e.recompiler, "include", "swiftdemo-includes.h")
+        local includes = path.join(e.root, "include", "swiftdemo-includes.h")
         local images = {}
         for _, name in ipairs(IMAGES) do
             table.insert(images, path.join(libs, name .. ".dylib"))

@@ -39,9 +39,9 @@ function main(out, ...)
         corpus.fail("what the library stored in the shared URL cache is not in the helper's own cache folder %s", path.join(state, "cache"))
     end
     local runtime = corpus.swift_armv7()
-    corpus.armv7(e, {"-O2", "-w", "-fobjc-arc", "-I", path.join(e.recompiler, "include"), "-I", here,
+    corpus.armv7(e, {"-O2", "-w", "-fobjc-arc", "-I", path.join(e.root, "include"), "-I", here,
                      "-L", path.join(runtime, "lib", "swift", "iphoneos"), "-lswiftFoundation", "-lswiftCore", "-framework", "Foundation", "-Wl,-rpath,@executable_path",
-                     path.join(here, "helper.m"), path.join(e.recompiler, "src", "loader", "xl_loader.c"), "-o", o("rchelper-armv7")})
+                     path.join(here, "helper.m"), path.join(e.root, "src", "loader", "xl_loader.c"), "-o", o("rchelper-armv7")})
     corpus.sign(e, o("rchelper-armv7"))
     local imports = os.iorunv("nm", {"-u", o("rchelper-armv7")})
     for _, symbol in ipairs({"_posix_spawn", "_fork", "_system", "_popen"}) do

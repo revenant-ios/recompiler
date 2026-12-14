@@ -47,8 +47,8 @@ function main(out, ...)
         corpus.fail("the translation leaves __cxa_throw as a fault: a C++ exception thrown by guest code is not implemented")
     end
 
-    local flags = {"-O2", "-w", "-std=c++17", "-fobjc-arc", "-I", path.join(e.recompiler, "include"), "-framework", "Foundation", "-framework", "UIKit", "-lc++"}
-    corpus.armv7(e, {"-O2", "-w", "-I", path.join(e.recompiler, "include"), "-c", path.join(e.recompiler, "src", "loader", "xl_loader.c"), "-o", o("xl_loader.o")})
+    local flags = {"-O2", "-w", "-std=c++17", "-fobjc-arc", "-I", path.join(e.root, "include"), "-framework", "Foundation", "-framework", "UIKit", "-lc++"}
+    corpus.armv7(e, {"-O2", "-w", "-I", path.join(e.root, "include"), "-c", path.join(e.root, "src", "loader", "xl_loader.c"), "-o", o("xl_loader.o")})
     corpus.armv7(e, table.join(flags, {path.join(here, "host.mm"), o("xl_loader.o"), "-o", o("host")}))
     corpus.sign(e, o("host"))
     if opt.host_only then

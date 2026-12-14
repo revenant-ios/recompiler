@@ -1,6 +1,14 @@
-if get_config("component") ~= "" or is_plat("iphoneos") then
-    return
-end
+set_project("recompiler")
+set_xmakever("3.1.3")
+
+add_rules("mode.release", "mode.debug")
+add_rules("plugin.compile_commands.autoupdate", {outputdir = "build"})
+set_defaultmode("release")
+
+option("tests", {type = "string", default = "host", values = {"host", "device"}, showmenu = true,
+                 description = "Which tests are declared: host, the default, is what a host can run once the packages are installed; device adds the tests that need a device or firmware."})
+
+add_repositories("revenant https://github.com/revenant-ios/revenant.git bb51bf9fd77402503e5ca66be4ef787d947b251f")
 
 local host = {plat = "macosx", arch = "arm64"}
 local llvm = "23.1.3"
@@ -103,7 +111,6 @@ target("recompiler_corpus")
 target_end()
 
 if get_config("tests") == "device" then
-    -- These translate with the iOS 6.0 dyld shared cache, which `xmake firmware --arch=armv7 fetch 6.0` puts in the cache folder.
     target("recompiler_firmware")
         set_kind("phony")
         set_default(false)

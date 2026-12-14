@@ -91,7 +91,7 @@ function main(out)
             table.insert(counts, string.format("%d x %s", seen[digest], digest:sub(1, 12)))
         end
         corpus.fail("%d compiles of the same bitcode for armv7 iOS gave %d different objects (%s): the backend demotes the PHIs of a landing pad in the order of their addresses " ..
-                    "(SjLjEHPrepare), so the stack slots and the code differ from run to run. The llvm package lacks packages/l/llvm/patches/llvm-sjlj-demote-phis-in-block-order.patch",
+                    "(SjLjEHPrepare), so the stack slots and the code differ from run to run. The llvm package lacks revenant's packages/l/llvm/patches/llvm-sjlj-demote-phis-in-block-order.patch",
                     RUNS, #order, table.concat(counts, ", "))
     end
     print("ok: %d compiles of a function with %d PHIs in each of two landing pads give one object", RUNS, PHIS)

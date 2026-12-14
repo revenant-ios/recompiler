@@ -2531,7 +2531,7 @@ bool CheckFlagFlow(Program &program) {
   errs() << "xlate: error: " << errors.size() << " call(s) pass the condition flags across a call. The lift gives a call no flags (rellume's "
          << "call_ret_clobber_flags), so a branch or select that reads them goes the wrong way. The arm64 machine outliner of newer compilers "
          << "(Apple clang 21, Xcode 27.2) makes an outlined function that returns the flags; build the image with -mno-outline. "
-         << "See docs/explanation/recompiler/how-it-works.md, Scope and limits\n";
+         << "See docs/explanation/how-it-works.md, Scope and limits\n";
   return false;
 }
 

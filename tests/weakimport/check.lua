@@ -59,7 +59,7 @@ function main(out, ...)
     end
 
     cc({path.join(here, "main.c"), "-o", o("WeakImport-arm64")})
-    os.cp(path.join(e.recompiler, "include", "uikit-includes.h"), o("includes.h"))
+    os.cp(path.join(e.root, "include", "uikit-includes.h"), o("includes.h"))
     translate.translate(o("WeakImport-arm64"), o("includes.h"), o("xl"))
     os.execv("xcrun", {"clang", "-target", "armv7-apple-ios6.0", "-isysroot", e.sdk, "-fuse-ld=" .. e.ld, "-Wl,-no_pie", "-O2", "-w",
                        path.join(here, "main.c"), "-o", o("WeakImportNative")})

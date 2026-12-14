@@ -460,7 +460,7 @@ function translate(input, includes, out, images, opt)
         return os.getenv(name)
     end
     local e = env()
-    local lab = e.recompiler
+    local lab = e.root
     input = path.absolute(input)
     includes = path.absolute(includes)
     out = path.absolute(out)
@@ -927,7 +927,7 @@ end
 
 function main(input, includes, out, ...)
     if not input or not includes or not out then
-        raise("usage: xmake l recompiler/tools/translate.lua INPUT INCLUDES OUT [GUEST-IMAGE ...]")
+        raise("usage: xmake l tools/translate.lua INPUT INCLUDES OUT [GUEST-IMAGE ...]")
     end
     translate(input, includes, out, {...})
 end

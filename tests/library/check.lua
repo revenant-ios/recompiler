@@ -151,7 +151,7 @@ local function build_objc(e, corpus, o, here)
                    path.join(here, "second.m"), "-o", o("RCSecond.dylib")})
     corpus.ios(e, {"-fuse-ld=" .. e.ld, "-Wl,-no_objc_category_merging", "-O2", "-w", "-fobjc-arc", "-dynamiclib", "-install_name", "@rpath/RCFixture.dylib", "-framework", "Foundation", "-I", here,
                    path.join(here, "fixture.m"), o("RCSecond.dylib"), "-o", o("RCFixture.dylib")})
-    io.writefile(o("includes.h"), string.format('#include "%s"\n#include "%s"\n#include "%s"\n', path.join(e.recompiler, "include", "uikit-includes.h"), path.join(here, "RCFixture.h"),
+    io.writefile(o("includes.h"), string.format('#include "%s"\n#include "%s"\n#include "%s"\n', path.join(e.root, "include", "uikit-includes.h"), path.join(here, "RCFixture.h"),
                                                 path.join(here, "RCSecond.h")))
     local install = os.getenv("XL_LIBRARY_INSTALL_NAME") == "executable" and "@executable_path/RCFixture.dylib" or nil
     return {XL_LIBRARY = "1", XL_INSTALL_NAME = install}, {o("RCSecond.dylib")}
@@ -167,7 +167,7 @@ local function build_swift(e, corpus, o, here)
                                                  "-runtime-compatibility-version", "none", "-emit-library", "-module-name", "RCFixture",
                                                  "-emit-objc-header-path", o("RCFixture-Swift.h"), "-Xlinker", "-install_name", "-Xlinker", "@rpath/RCFixture.dylib",
                                                  "-o", o("RCFixture.dylib"), path.join(here, "fixture.swift")})
-    io.writefile(o("includes.h"), string.format('#include "%s"\n#include "%s"\n', path.join(e.recompiler, "include", "swiftdemo-includes.h"), o("RCFixture-Swift.h")))
+    io.writefile(o("includes.h"), string.format('#include "%s"\n#include "%s"\n', path.join(e.root, "include", "swiftdemo-includes.h"), o("RCFixture-Swift.h")))
     return {XL_LIBRARY = "1", XL_REPLACES = "/usr/lib/libc++.1.dylib=" .. path.join(libs, "libc++.1.dylib"), XL_SWIFT_HOST_ANCESTORS = "1"},
            {path.join(libs, "libswiftCore.dylib"), path.join(libs, "libc++.1.dylib"), path.join(libs, "libc++abi.1.dylib")}
 end
@@ -198,7 +198,7 @@ function main(out, ...)
     end
 
     os.mkdir(o("loader"))
-    os.execv("cc", {"-O0", "-Wall", "-I", path.join(e.recompiler, "include"), "-o", o("loader/loader"), path.join(here, "loader.c")})
+    os.execv("cc", {"-O0", "-Wall", "-I", path.join(e.root, "include"), "-o", o("loader/loader"), path.join(here, "loader.c")})
     os.execv(o("loader/loader"), {o("loader")}, {timeout = 60000})
 
     local options, images = build(e, corpus, o, here)
@@ -293,8 +293,8 @@ function main(out, ...)
         corpus.fail("the registry lists %d bytes of classes and %d bytes of categories for %d category structures, and exports %d symbols", lists.__objc_classlist or 0, lists.__objc_catlist or 0, categories, #exports(registry))
     end
 
-    local host_sources = {path.join(here, "host.m"), path.join(e.recompiler, "src", "loader", "xl_loader.c")}
-    local host_flags = {"-O2", "-w", "-fobjc-arc", "-I", path.join(e.recompiler, "include"), "-framework", "Foundation", "-framework", "UIKit"}
+    local host_sources = {path.join(here, "host.m"), path.join(e.root, "src", "loader", "xl_loader.c")}
+    local host_flags = {"-O2", "-w", "-fobjc-arc", "-I", path.join(e.root, "include"), "-framework", "Foundation", "-framework", "UIKit"}
     local expected = table.join(EXPECTED, FIND_EXPECTED, HOOK_EXPECTED, FLOAT_EXPECTED)
     local runtime
     local bridging = (os.getenv("XL_LIBRARY_HOST_BRIDGING") or "") ~= ""
