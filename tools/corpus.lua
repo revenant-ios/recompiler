@@ -14,16 +14,15 @@ function swift()
 end
 
 function swift_armv7()
-    local installs = os.dirs(path.join(package.installdir(), "s", "swift-runtime", "*", "*"))
-    table.sort(installs)
-    for index = #installs, 1, -1 do
-        local install = installs[index]
-        if os.isfile(path.join(install, "lib", "swift", "iphoneos", "Swift.swiftmodule", "armv7-apple-ios.swiftmodule")) and
-           os.isfile(path.join(install, "lib", "swift", "iphoneos", "libswiftCore.dylib")) then
-            return install
-        end
+    local dir = path.join(os.projectdir(), "tests", "armv7")
+    os.execv(os.programfile(), {"f", "-P", dir, "-p", "iphoneos", "-a", "armv7", "-y"})
+    os.execv(os.programfile(), {"build", "-P", dir, "runtime"})
+    local install = os.iorunv(os.programfile(), {"lua", "-P", dir, path.join(dir, "runtime.lua")}):trim()
+    if os.isfile(path.join(install, "lib", "swift", "iphoneos", "Swift.swiftmodule", "armv7-apple-ios.swiftmodule")) and
+       os.isfile(path.join(install, "lib", "swift", "iphoneos", "libswiftCore.dylib")) then
+        return install
     end
-    raise("no revenant@swift-runtime install under %s carries the armv7 Swift runtime", path.join(package.installdir(), "s", "swift-runtime"))
+    raise("the nested armv7 project's revenant@swift-runtime at %s carries no armv7 Swift runtime", install)
 end
 
 local function libcxx(architecture)
