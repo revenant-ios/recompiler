@@ -139,16 +139,16 @@ if (xl_load(path) == XL_LOAD_OK) {
 
   `xl_load_error()` says why a load failed. The classes of the library are found by name only after `xl_load` succeeded; before that
   `NSClassFromString` answers `Nil`. A load that failed holds nothing and can be tried again. `xl_reserve(path)` takes the library's
-  ranges ahead of the load and `xl_release()` gives them back (see [the reference](../reference/library-mode.md#loader-api-includexl_loaderh)).
+  ranges ahead of the load and `xl_release()` gives them back (see [the reference](../reference/library-mode-loader.md#loader-api-includexl_loaderh)).
 - `void *xl_find_class(const char *name)` returns the class of a name that the library answers to, or `NULL`. It finds what
   `NSClassFromString` finds and a Swift class by `"Module.Class"`, which the host's own `NSClassFromString` does not on iOS 6
-  ([the contract](../reference/library-mode.md#the-class-of-a-name-xl_find_class-xl_library_class-objc_sethook_getclass)).
+  ([the contract](../reference/library-mode-loader.md#the-class-of-a-name-xl_find_class-xl_library_class-objc_sethook_getclass)).
   Try `NSClassFromString`, then `xl_find_class`, when the name could be either.
 - `xl_library_diagnostics()` (found with `dlsym`) installs the crash handlers and the exit note for a debugging session; an app that
   has its own crash reporter does not call it.
 
 `xmake l -P . tests/library/check.lua <out> [objc|swift]` builds a fixture library and a host app and runs them on the
-phone ([the check](../reference/library-mode.md#the-check)).
+phone ([the check](../reference/library-mode-check.md#the-check)).
 
 ## Checks
 
