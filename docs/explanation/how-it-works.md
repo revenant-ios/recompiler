@@ -241,7 +241,7 @@ and aborts with its name if the guest reaches it. Nothing is stubbed to look lik
 - *Layout differs*: a bridge by hand in `src/runtime/bridge.m`, with a case in `tests/hostbridges`
   (for example `CGColorCreate`, `getifaddrs`, `localeconv_l`, `swprintf`).
 - *`sysctl` and `sysctlbyname`*: a manual bridge (`src/runtime/sysctl_bridge.m`). The value of a name is translated
-  by the layout of its name, not by a size; see [the library-mode reference](../reference/library-mode.md#sysctl-and-sysctlbyname).
+  by the layout of its name, not by a size; see [the library-mode reference](../reference/library-mode-runtime.md#sysctl-and-sysctlbyname).
 - *Opaque handles*: `catopen`, `malloc_default_zone`, `malloc_zone_from_ptr` and `copyfile_state_alloc` return host pointers
   that the guest only hands back. `-1` crosses as `-1`.
 - *Data*: `__progname` is a copy of the host's pointer, filled at start-up. `NSDataDeallocatorFree`, `Unmap` and `VM` are

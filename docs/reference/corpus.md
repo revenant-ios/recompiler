@@ -117,7 +117,7 @@ own check, `llscpair`.
 
 A control for the pair forms of the exclusive instructions, `LDXP`, `LDAXP`, `STXP` and `STLXP`: the loop clang emits for a 16-byte atomic
 on arm64. The Swift runtime keeps the status of a task, of a default actor and the reference counts of a side table in such atomics
-([library mode](library-mode.md#pair-exclusives-ldxp-and-stxp)).
+([library mode](library-mode-runtime.md#pair-exclusives-ldxp-and-stxp)).
 
 `workers.c` holds the loops, with no library call so that they lift alone: add (`__atomic_fetch_add` of a 128-bit value), compare-and-swap,
 exchange, store and load, the 32-bit pair form written in assembly, and small functions for the monitor. `scenarios.h` runs them on one, two
@@ -258,7 +258,7 @@ A program (`main.m`) that calls the host functions whose guest and host layouts 
   with `class_addMethod`; a C function added with `class_addMethod`; `class_replaceMethod` and `method_setImplementation` with the old `IMP` called after;
 - the imports of the reCAPTCHA SDK's guest images that had no bridge: `CGColorCreate`, `CGColorGetComponents`, `CGImageCreateWithMaskingColors`,
   `_NSGetArgv` and `__progname`, `getifaddrs` and `freeifaddrs`, `getservbyname`, `localeconv_l`, `sysctl` and `sysctlbyname` (see
-  [library mode](library-mode.md#sysctl-and-sysctlbyname)), `malloc_default_zone`, `malloc_zone_from_ptr` and `malloc_zone_malloc`/`malloc_zone_free`,
+  [library mode](library-mode-runtime.md#sysctl-and-sysctlbyname)), `malloc_default_zone`, `malloc_zone_from_ptr` and `malloc_zone_malloc`/`malloc_zone_free`,
   `NSDataDeallocatorUnmap`, `NSDataDeallocatorVM` and `NSDataDeallocatorFree`, `catopen` of a catalogue that does not exist (the host's `(nl_catd)-1`
   must reach the guest as `-1`), `swprintf` with several formats, `_dispatch_source_type_vm`, `copyfile_state_alloc`, `fcopyfile` and
   `copyfile_state_free`;
@@ -478,7 +478,7 @@ The fixture is compiled for iOS 12.0 with the legacy type info, a target that ma
 ### sharedtable
 
 Proves the rule of `src/runtime/xl_shared_table.h` on the build host: the tables that message routing reads and class registration writes are read by several
-threads together and by none while one changes them ([library mode](library-mode.md#two-threads-that-send-at-once)). `main.c` includes the header as the runtime does and
+threads together and by none while one changes them ([library mode](library-mode-runtime.md#two-threads-that-send-at-once)). `main.c` includes the header as the runtime does and
 gives its tables a hash function of the test's own, so the test stands inside the lock: it counts the threads that are reading and changing, and stops at the first reader
 beside a writer or second writer. Four threads send messages while two threads register 2,000 classes; then four threads race 300 times to put one key, alone and as a pair
 of tables. It requires that no reader met a writer, that two readers were inside together at least once, that a class was never seen both built and waiting or neither, that
@@ -528,7 +528,7 @@ primitives of the class cluster, and `SCFixture`, whose `+run` reports `ok <name
   does not align a `long long` argument to an even register.
 - `native`: the host calls `-[NSObject scNative:]`, a method the fixture adds as a category on the system class `NSObject`, with an `NSInteger`, and checks `-5`,
   `0x40000000` and `-1` (`NSNotFound` is widened to the arm64 `NSNotFound` by design). The stub reads that argument as the armv7 caller passes it, one word
-  ([method widths](library-mode.md#the-integer-width-of-a-method-the-sdk-does-not-declare)).
+  ([method widths](library-mode-methods.md#the-integer-width-of-a-method-the-sdk-does-not-declare)).
 - `blocks`: the guest hands host class `SCHostWide` a block `NSInteger (^)(NSInteger)` and a block `NSUInteger (^)(NSUInteger)`, and the host calls them with negative and
   large values. The signed arguments have to arrive with their sign, and the unsigned ones zero-extended.
 
