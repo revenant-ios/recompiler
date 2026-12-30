@@ -1287,7 +1287,7 @@ class HostTypeInfos {
   Constant *Make(const xlate::GuestTypeInfo &info) {
     auto ptr = PointerType::get(context_, 0);
     auto i32 = Type::getInt32Ty(context_);
-    Constant *vtable = ConstantExpr::getPtrAdd(HostSymbol(module_, xlate::TypeInfoTable::VtableSymbol(info.kind)), ConstantInt::get(i32, 8));
+    Constant *vtable = ConstantExpr::getGetElementPtr(Type::getInt8Ty(module_.getContext()), HostSymbol(module_, xlate::TypeInfoTable::VtableSymbol(info.kind)), ConstantInt::get(i32, 8));
     Constant *name = ConstantExpr::getIntToPtr(ConstantInt::get(i32, info.name), ptr);
     std::vector<Type *> types = {ptr, ptr};
     std::vector<Constant *> values = {vtable, name};
@@ -1437,7 +1437,7 @@ class LandingPads {
     auto ptr = PointerType::get(context_, 0);
     auto i32 = Type::getInt32Ty(context_);
     auto layout = StructType::get(context_, {ptr, ptr, ptr});
-    Constant *vtable = ConstantExpr::getPtrAdd(HostSymbol(module_, "_objc_ehtype_vtable"), ConstantInt::get(i32, 8));
+    Constant *vtable = ConstantExpr::getGetElementPtr(Type::getInt8Ty(module_.getContext()), HostSymbol(module_, "_objc_ehtype_vtable"), ConstantInt::get(i32, 8));
     Constant *name = ConstantExpr::getIntToPtr(ConstantInt::get(i32, type.name), ptr);
     Constant *cls = type.cls_symbol.empty() ? ConstantExpr::getIntToPtr(ConstantInt::get(i32, type.cls), ptr)
                                             : HostSymbol(module_, type.cls_symbol);

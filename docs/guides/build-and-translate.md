@@ -3,9 +3,9 @@
 ## Build
 
 The recompiler is a project of its own; run everything from the top of this repository. Every tool comes from a
-package. LLVM 23 with its libraries comes from Revenant's `llvm` package (its `libraries` config), built from source on the
-first configure, which takes a long time. Rellume, farmdec and BlocksRuntime are packages of the package repository. The iOS
-SDK (for the header-driven bridge generation), `ld64` and `ldid` are Revenant's packages.
+package. LLVM, its headers and libraries included, is the prebuilt `llvm` of the [toolchain](https://github.com/revenant-ios/toolchain);
+`rellume`, `xlate` and `xlgen` link its one `libLLVM`. The iOS SDK (for the header-driven bridge generation), `ld64` and `ldid`
+are the toolchain's too. Rellume, farmdec and BlocksRuntime are packages of [revenant](https://github.com/revenant-ios/revenant).
 
 ```sh
 xmake f -P . -y

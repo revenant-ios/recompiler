@@ -1,0 +1,13 @@
+{
+    __meta__ = {
+        version = "1.0"
+    },
+    toolchain = {
+        repo = {
+            branch = "main",
+            commit = "0e0c2ae8496e32239abfbde1892bc9f40569fd51",
+            url = "https://github.com/revenant-ios/toolchain.git"
+        },
+        version = "ce4ec524"
+    }
+}
