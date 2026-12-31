@@ -109,6 +109,7 @@ function main()
         ld = path.join(installdir("ld64"), "bin", "ld"),
         ldid = path.join(installdir("ldid"), "bin", "ldid"),
         blocks = path.join(installdir("blocksruntime"), "src"),
+        compat = installdir("apple-compat-source"),
         cache = firmware.cache_of("armv7", "6.0"),
         classes = firmware.classes(firmware.rootfs(firmware.required("armv7", "6.0")), "armv7")
     }

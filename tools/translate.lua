@@ -711,15 +711,21 @@ function translate(input, includes, out, images, opt)
     run(clang, table.join(host, extra_cflags, {"-c", path.join(runtime, "half.c"), "-o", o("half.o")}))
     run(clang, table.join(host, {"-I", runtime}, extra_cflags, {"-c", path.join(runtime, "pair.c"), "-o", o("pair.o")}))
     run(clang, table.join(host, {"-I", runtime}, extra_cflags, {"-c", path.join(runtime, "shim_answers.c"), "-o", o("shim_answers.o")}))
+    local clocks = {}
+    for _, name in ipairs({"clock_getres", "clock_gettime"}) do
+        table.insert(clocks, o(name .. ".o"))
+        run(clang, table.join(host, {"-I", path.join(e.compat, "include")}, extra_cflags, {"-c", path.join(e.compat, "src", name .. ".c"), "-o", o(name .. ".o")}))
+    end
     if library then
         run(clang, table.join(host, {"-I", out, "-I", runtime, "-I", path.join(lab, "include")}, extra_cflags, {"-c", path.join(runtime, "library.c"), "-o", o("library.o")}))
         writelines(o("exports.txt"), table.join({"_xl_library_init", "_xl_library_diagnostics", "_xl_library_class"}, readlines(o("registry-exports.txt"))))
     end
     local runtime_objects = {o("runtime.o"), o("crypto.o"), o("half.o"), o("pair.o"), o("shim_answers.o")}
+    table.join2(runtime_objects, clocks)
     for _, source in ipairs({path.join(runtime, "bridge.m"), path.join(runtime, "objc_bridge.m"), path.join(runtime, "swift_classes.m"),
                              path.join(runtime, "proxy.m"), path.join(runtime, "journal.m"), path.join(runtime, "alignment.m"), path.join(runtime, "objc_compat.m"), path.join(runtime, "sysctl_bridge.m"), o("host.m")}) do
         local object = o(path.basename(source) .. ".o")
-        run(clang, table.join(host, {"-fno-objc-arc", "-fblocks", "-I", out, "-I", runtime, "-I", path.join(lab, "include"), "-iquote", incdir}, extra_cflags,
+        run(clang, table.join(host, {"-fno-objc-arc", "-fblocks", "-I", out, "-I", runtime, "-I", path.join(lab, "include"), "-I", path.join(e.compat, "include"), "-iquote", incdir}, extra_cflags,
                               {"-c", source, "-o", object}))
         print("renamed %d sections", macho.rename_sections(object, true))
         table.insert(runtime_objects, object)

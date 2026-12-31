@@ -1189,6 +1189,52 @@ static void enumeration_checks(void)
     printf("enumeration of a dictionary of 100 changed at its 21st key raised %d, before its end %d\n", raised, visited < 100);
 }
 
+static long long nanoseconds_of(clockid_t clock)
+{
+    struct timespec now = {0, 0};
+    clock_gettime(clock, &now);
+    return now.tv_sec * 1000000000LL + now.tv_nsec;
+}
+
+static void *spin(void *result)
+{
+    volatile double sum = 0;
+    long long start = nanoseconds_of(CLOCK_THREAD_CPUTIME_ID);
+    while (nanoseconds_of(CLOCK_THREAD_CPUTIME_ID) - start < 30000000)
+        for (int step = 0; step < 1000; step++)
+            sum += step;
+    return result;
+}
+
+static void clock_checks(void)
+{
+    for (int clock = -1; clock <= 17; clock++) {
+        struct timespec resolution = {-1, -1}, now = {-1, -1};
+        errno = 0;
+        int resolved = clock_getres((clockid_t)clock, &resolution), refused = errno;
+        errno = 0;
+        int read = clock_gettime((clockid_t)clock, &now);
+        int failed = errno;
+        if (resolved == 0)
+            printf("clock %d resolution %ld %ld, read %d errno %d\n", clock, (long)resolution.tv_sec, (long)resolution.tv_nsec, read, failed);
+        else
+            printf("clock %d refused %d errno %d, read %d errno %d\n", clock, resolved, refused, read, failed);
+    }
+    long long own = nanoseconds_of(CLOCK_THREAD_CPUTIME_ID), process = nanoseconds_of(CLOCK_PROCESS_CPUTIME_ID);
+    pthread_t thread;
+    pthread_create(&thread, NULL, spin, NULL);
+    pthread_join(thread, NULL);
+    printf("work of another thread is in the process clock %d and not in this thread's %d\n",
+           nanoseconds_of(CLOCK_PROCESS_CPUTIME_ID) - process >= 25000000, nanoseconds_of(CLOCK_THREAD_CPUTIME_ID) - own < 15000000);
+    int name[] = {CTL_KERN, KERN_BOOTTIME};
+    struct timeval boot, calendar;
+    size_t size = sizeof boot;
+    sysctl(name, 2, &boot, &size, NULL, 0);
+    gettimeofday(&calendar, NULL);
+    long long apart = nanoseconds_of(CLOCK_MONOTONIC) / 1000000 - ((calendar.tv_sec - boot.tv_sec) * 1000LL + (calendar.tv_usec - boot.tv_usec) / 1000);
+    printf("the monotonic clock counts from the start of the system, asleep or not %d\n", llabs(apart) < 2000);
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && !strcmp(argv[1], "word-overflow")) {
@@ -1223,6 +1269,7 @@ int main(int argc, char **argv)
         key_checks();
         word_checks();
         enumeration_checks();
+        clock_checks();
     }
     return 0;
 }

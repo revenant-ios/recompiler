@@ -3,6 +3,8 @@
 #include "xl_bridge.h"
 #include "xl_diag.h"
 #include "shim_answers.h"
+#include <revenant/clock_getres.h>
+#include <revenant/clock_gettime.h>
 #include "xl_guest_image.h"
 
 State *xl_current_state(void);
@@ -440,50 +442,15 @@ int xl_shim_CCRandomGenerateBytes(void *bytes, size_t count)
     return 0;
 }
 
-#include <mach/mach_time.h>
-#include <sys/resource.h>
 int xl_shim_clock_gettime(int clock_id, struct timespec *ts)
 {
     if (!ts) { errno = EFAULT; return -1; }
-    switch (clock_id) {
-    case 0: {
-        struct timeval tv;
-        gettimeofday(&tv, NULL);
-        ts->tv_sec = tv.tv_sec;
-        ts->tv_nsec = (long)tv.tv_usec * 1000;
-        return 0;
-    }
-    case 4:
-    case 6:
-    case 8:
-    case 5:
-    case 9:  {
-        static mach_timebase_info_data_t base;
-        if (!base.denom)
-            mach_timebase_info(&base);
-        uint64_t ns = mach_absolute_time() * base.numer / base.denom;
-        ts->tv_sec = (time_t)(ns / 1000000000ULL);
-        ts->tv_nsec = (long)(ns % 1000000000ULL);
-        return 0;
-    }
-    case 12:
-    case 16:  {
-        struct rusage ru;
-        getrusage(RUSAGE_SELF, &ru);
-        ts->tv_sec = ru.ru_utime.tv_sec + ru.ru_stime.tv_sec;
-        ts->tv_nsec = ((long)ru.ru_utime.tv_usec + (long)ru.ru_stime.tv_usec) * 1000;
-        if (ts->tv_nsec >= 1000000000L) { ts->tv_sec++; ts->tv_nsec -= 1000000000L; }
-        return 0;
-    }
-    default:
-        errno = EINVAL;
-        return -1;
-    }
+    return revenant_clock_gettime((clockid_t)clock_id, ts);
 }
 
 int xl_shim_clock_getres(int clock_id, struct timespec *ts)
 {
-    return xl_answer_clock_resolution(clock_id, ts);
+    return revenant_clock_getres((clockid_t)clock_id, ts);
 }
 
 #include <math.h>
