@@ -1,3 +1,17 @@
+local ROOT_RPATH = "@executable_path/Frameworks"
+
+local function library_paths(program)
+    local paths, reading = {}, false
+    for line in os.iorunv("otool", {"-l", program}):gmatch("[^\n]+") do
+        if line:find("cmd ", 1, true) then
+            reading = line:find("cmd LC_RPATH", 1, true) ~= nil
+        elseif reading and line:match("^%s*path (.-) %(offset") then
+            table.insert(paths, line:match("^%s*path (.-) %(offset"))
+        end
+    end
+    return paths
+end
+
 function main(out, ...)
     local corpus = import("corpus", {rootdir = path.join(os.scriptdir(), "..", "..", "tools"), anonymous = true})
     local e
@@ -38,11 +52,19 @@ function main(out, ...)
     if not os.isfile(path.join(state, "cache", "Cache.db")) then
         corpus.fail("what the library stored in the shared URL cache is not in the helper's own cache folder %s", path.join(state, "cache"))
     end
-    local runtime = corpus.swift_armv7()
+    local _, libraries = corpus.swift_armv7()
     corpus.armv7(e, {"-O2", "-w", "-fobjc-arc", "-I", path.join(e.root, "include"), "-I", here,
-                     "-L", path.join(runtime, "lib", "swift", "iphoneos"), "-lswiftFoundation", "-lswiftCore", "-framework", "Foundation", "-Wl,-rpath,@executable_path",
+                     "-L", libraries, "-lswiftFoundation", "-lswiftCore", "-framework", "Foundation", "-Wl,-rpath," .. ROOT_RPATH,
                      path.join(here, "helper.m"), path.join(e.root, "src", "loader", "xl_loader.c"), "-o", o("rchelper-armv7")})
     corpus.sign(e, o("rchelper-armv7"))
+    local runtime = os.iorunv("otool", {"-D", path.join(libraries, "libswiftCore.dylib")}):match("\n(%S+)%s*$")
+    if not runtime:startswith("/") or not os.iorunv("otool", {"-L", o("rchelper-armv7")}):find("\t" .. runtime .. " ", 1, true) then
+        corpus.fail("the armv7 helper does not name libswiftCore by the absolute path the runtime's package installs it at, %s", runtime)
+    end
+    local paths = library_paths(o("rchelper-armv7"))
+    if #paths ~= 1 or paths[1] ~= ROOT_RPATH then
+        corpus.fail("a helper at the root of the app finds its libraries only through the LC_RPATH %s, and it has: %s", ROOT_RPATH, table.concat(paths, ", "))
+    end
     local imports = os.iorunv("nm", {"-u", o("rchelper-armv7")})
     for _, symbol in ipairs({"_posix_spawn", "_fork", "_system", "_popen"}) do
         if imports:find(symbol .. "\n", 1, true) then
@@ -50,5 +72,5 @@ function main(out, ...)
         end
     end
     print("ok: the helper keeps the protocol in fourteen scenarios against the fixture library, the library's preferences, URL cache, cookies and caches folder land in the helper's own state, " ..
-          "and the armv7 helper links with the loader")
+          "and the armv7 helper links with the loader and looks for its libraries in the Frameworks folder of the app")
 end

@@ -5,23 +5,30 @@ add_rules("mode.release", "mode.debug")
 add_rules("plugin.compile_commands.autoupdate", {outputdir = "build"})
 set_defaultmode("release")
 
+local toolchain = "5d9843199b8333c4df96713db9b4fa2957df3ac9"
+
+function revenant_toolchain_recipes()
+    return "installed"
+end
+
+add_repositories("toolchain-index https://github.com/revenant-ios/toolchain.git main")
+add_addons("toolchain " .. toolchain)
+add_repositories("revenant https://github.com/revenant-ios/revenant.git main")
+includes("@addon/toolchain/toolchain")
+
 option("tests", {type = "string", default = "host", values = {"host", "device"}, showmenu = true,
                  description = "Which tests are declared: host, the default, is what a host can run once the packages are installed; device adds the tests that need a device or firmware."})
 
-add_repositories("revenant https://github.com/revenant-ios/revenant.git bb51bf9fd77402503e5ca66be4ef787d947b251f")
-
 local host = {plat = "macosx", arch = "arm64"}
-local llvm = "23.1.3"
-add_requires("revenant@llvm " .. llvm, {alias = "llvm", configs = {libraries = true}})
+local llvm = "21.1.6"
+add_requires("toolchain@llvm " .. llvm, {alias = "llvm"})
 add_requires("revenant@rellume 2026.09.10", table.join(host, {alias = "rellume", configs = {llvm = llvm}}))
 add_requires("revenant@farmdec 2022.02.08", table.join(host, {alias = "farmdec"}))
 add_requires("revenant@blocksruntime 2017.10.27", table.join(host, {alias = "blocksruntime"}))
-add_requires("revenant@iphoneos-sdk 26.2", {alias = "iphoneos-sdk"})
-add_requires("revenant@ld64 956.6", {alias = "ld64"})
-add_requires("revenant@ldid", {alias = "ldid"})
-add_requires("revenant@iphoneos-firmware 6.0+iPod4.1", {alias = "iphoneos-firmware-armv7-6.0", host = true})
-add_requireconfs("llvm.iphoneos-sdk", {override = true, version = "26.2"})
-add_requireconfs("rellume.llvm.iphoneos-sdk", {override = true, version = "26.2"})
+add_requires("toolchain@iphoneos-sdk 26.2", {alias = "iphoneos-sdk"})
+add_requires("toolchain@ld64 956.6.2", {alias = "ld64"})
+add_requires("toolchain@ldid", {alias = "ldid"})
+add_requires("toolchain@iphoneos-firmware 6.0+iPod4.1", {alias = "iphoneos-firmware-armv7-6.0", host = true})
 
 rule("recompiler.llvm")
     on_config(function (target)

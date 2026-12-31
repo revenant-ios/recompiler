@@ -1261,7 +1261,7 @@ QualType Generator::EncodedType(ASTContext &context, StringRef &text, bool guest
             return typedef_decl->getUnderlyingType();
           }
           if (auto record = dyn_cast<RecordDecl>(decl)) {
-            return context.getCanonicalTagType(record);
+            return context.getTagDeclType(record);
           }
         }
       }
@@ -1304,7 +1304,7 @@ QualType Generator::SynthesizeRecord(ASTContext &context, StringRef fields, bool
     record->addDecl(decl);
   }
   record->completeDefinition();
-  auto type = context.getCanonicalTagType(record);
+  auto type = context.getTagDeclType(record);
   cache[key] = type;
   std::ostringstream def;
   def << "struct " << record->getName().str() << " {";
@@ -2945,7 +2945,7 @@ class LayoutLeakFinder : public RecursiveASTVisitor<LayoutLeakFinder> {
       if (auto host = dyn_cast<RecordDecl>(decl)) {
         std::set<const Decl *> seen;
         if (host->getDefinition() &&
-            !SameLayout(gc_, gc_.getCanonicalTagType(record), hc_, hc_.getCanonicalTagType(host), seen)) {
+            !SameLayout(gc_, gc_.getTagDeclType(record), hc_, hc_.getTagDeclType(host), seen)) {
           leaks = true;
         }
       }
@@ -3069,8 +3069,7 @@ void Generator::Survey(raw_ostream &os) {
   auto dump = [&](const char *title, std::map<std::string, Tally> &tallies) {
     Tally total;
     os << "== " << title << "\n";
-    os << format("%-24s %7s %9s %9s %8s %11s %12s %8s %8s\n", "framework", "plain", "converted", "formatted", "variadic",
-                 "unsupported", "no-host-decl", "inline", "leaking");
+    os << "framework                  plain converted formatted variadic unsupported no-host-decl   inline  leaking\n";
     for (auto &[framework, tally] : tallies) {
       os << format("%-24s %7u %9u %9u %8u %11u %12u %8u %8u\n", framework.c_str(), tally.plain, tally.converted,
                    tally.formatted, tally.variadic, tally.unsupported, tally.missing_host, tally.inline_total,
@@ -3090,7 +3089,7 @@ void Generator::Survey(raw_ostream &os) {
         total.conversions[kind] += count;
       }
     }
-    os << format("%-24s %7u %9u %9u %8u %11u %12u %8u %8u\n", "TOTAL", total.plain, total.converted, total.formatted,
+    os << format("TOTAL                    %7u %9u %9u %8u %11u %12u %8u %8u\n", total.plain, total.converted, total.formatted,
                  total.variadic, total.unsupported, total.missing_host, total.inline_total, total.inline_leaks);
     os << "conversions needed (declarations using each):\n";
     for (auto &[kind, count] : total.conversions) {

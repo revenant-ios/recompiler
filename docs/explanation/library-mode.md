@@ -24,7 +24,7 @@ So only what has to be fixed is fixed, and the library is two parts:
 | the guest image: its segments at the guest's own addresses | a range at `XL_BASE` (default `0x10000000`) |
 
 The guest image is not linked. It is a section of the dylib, `__XGUEST,__image`, that holds the bytes of the guest's segments
-in a documented format ([the reference](../reference/library-mode.md#the-guest-image-includexl_guest_imageh)).
+in a documented format ([the reference](../reference/library-mode-loader.md#the-guest-image-includexl_guest_imageh)).
 The loader maps it at the guest's addresses with `mmap(MAP_FIXED|MAP_PRIVATE)` over a reservation it took before. A word of the
 guest that holds the address of something on the host (a class, a system symbol) is not in the bytes: it is an entry of a
 table of slots that dyld relocates with the rest of the dylib's data, and the loader writes it after the mapping.
@@ -99,7 +99,7 @@ The runtime was written for a process of its own. Under `XL_LIBRARY` its process
 - **Threads.** A thread that enters the guest gets its own state with a guest stack, and a thread-specific data block for
   `TPIDRRO_EL0` as in an executable. The guest creates no thread of its own except through the host's `pthread_create` and
   Dispatch. A thread whose state cannot be set up stops the process with the call that failed and the address map. The stack rule
-  is in the [reference](../reference/library-mode.md#the-guest-stack-of-a-thread).
+  is in the [reference](../reference/library-mode-runtime.md#the-guest-stack-of-a-thread).
 - **Classes.** The library's classes are registered with the host's Objective-C runtime when the library loads, under their own
   names. An app reaches them with `NSClassFromString`, only after `xl_load` has succeeded. A Swift class with an Objective-C
   ancestor is a host object with a twin (`XL_SWIFT_HOST_ANCESTORS`). A block parameter of a public method needs the library's own
