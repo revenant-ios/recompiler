@@ -15,12 +15,13 @@ end
 
 function swift_armv7()
     local dir = path.join(os.projectdir(), "tests", "armv7")
-    os.execv(os.programfile(), {"f", "-P", dir, "-p", "iphoneos", "-a", "armv7", "-y"})
-    os.execv(os.programfile(), {"build", "-P", dir, "runtime"})
-    local install = os.iorunv(os.programfile(), {"lua", "-P", dir, path.join(dir, "runtime.lua")}):trim()
-    if os.isfile(path.join(install, "lib", "swift", "iphoneos", "Swift.swiftmodule", "armv7-apple-ios.swiftmodule")) and
-       os.isfile(path.join(install, "lib", "swift", "iphoneos", "libswiftCore.dylib")) then
-        return install
+    os.execv(os.programfile(), {"f", "-P", dir, "-p", "iphoneos", "-a", "armv7", "-y"}, {curdir = dir})
+    local written = path.join(env().builddir, "recompiler", "armv7-runtime.txt")
+    os.execv(os.programfile(), {"lua", "-P", dir, path.join(dir, "runtime.lua"), path.absolute(written)}, {curdir = dir})
+    local install = io.readfile(written)
+    local libraries = os.files(path.join(install, "share", "root", "**", "libswiftCore.dylib"))[1]
+    if libraries and os.isfile(path.join(install, "lib", "swift", "iphoneos", "Swift.swiftmodule", "armv7-apple-ios.swiftmodule")) then
+        return install, path.directory(libraries)
     end
     raise("the nested armv7 project's revenant@swift-runtime at %s carries no armv7 Swift runtime", install)
 end

@@ -21,7 +21,8 @@ here that names the helper. `tests/recaptchahelper/driver.c` is an app side in C
 
 A helper that lies at the root of the `.app`, as the main executable does, must be linked with `-Wl,-rpath,@executable_path/Frameworks`,
 the `LC_RPATH` the main executable has: the phone's dyld resolves `@rpath` only through the `LC_RPATH` of the image that loads the
-library, not through the app's.
+library, not through the app's. The Swift runtime needs none: revenant installs it in the system, and its libraries are named by their
+absolute paths.
 
 After the call the app closes the two ends it gave away, and sets `F_SETNOSIGPIPE` on its write end of the request pipe. Without it a
 write to a helper that has gone ends the app with `SIGPIPE` and no crash report.

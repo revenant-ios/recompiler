@@ -52,13 +52,14 @@ function main(out, ...)
     if not os.isfile(path.join(state, "cache", "Cache.db")) then
         corpus.fail("what the library stored in the shared URL cache is not in the helper's own cache folder %s", path.join(state, "cache"))
     end
-    local runtime = corpus.swift_armv7()
+    local _, libraries = corpus.swift_armv7()
     corpus.armv7(e, {"-O2", "-w", "-fobjc-arc", "-I", path.join(e.root, "include"), "-I", here,
-                     "-L", path.join(runtime, "lib", "swift", "iphoneos"), "-lswiftFoundation", "-lswiftCore", "-framework", "Foundation", "-Wl,-rpath," .. ROOT_RPATH,
+                     "-L", libraries, "-lswiftFoundation", "-lswiftCore", "-framework", "Foundation", "-Wl,-rpath," .. ROOT_RPATH,
                      path.join(here, "helper.m"), path.join(e.root, "src", "loader", "xl_loader.c"), "-o", o("rchelper-armv7")})
     corpus.sign(e, o("rchelper-armv7"))
-    if not os.iorunv("otool", {"-L", o("rchelper-armv7")}):find("@rpath/libswiftCore.dylib", 1, true) then
-        corpus.fail("the armv7 helper does not name libswiftCore through @rpath, so its LC_RPATH proves nothing")
+    local runtime = os.iorunv("otool", {"-D", path.join(libraries, "libswiftCore.dylib")}):match("\n(%S+)%s*$")
+    if not runtime:startswith("/") or not os.iorunv("otool", {"-L", o("rchelper-armv7")}):find("\t" .. runtime .. " ", 1, true) then
+        corpus.fail("the armv7 helper does not name libswiftCore by the absolute path the runtime's package installs it at, %s", runtime)
     end
     local paths = library_paths(o("rchelper-armv7"))
     if #paths ~= 1 or paths[1] ~= ROOT_RPATH then

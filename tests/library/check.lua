@@ -296,12 +296,12 @@ function main(out, ...)
     local host_sources = {path.join(here, "host.m"), path.join(e.root, "src", "loader", "xl_loader.c")}
     local host_flags = {"-O2", "-w", "-fobjc-arc", "-I", path.join(e.root, "include"), "-framework", "Foundation", "-framework", "UIKit"}
     local expected = table.join(EXPECTED, FIND_EXPECTED, HOOK_EXPECTED, FLOAT_EXPECTED)
-    local runtime
+    local runtime, runtime_libraries
     local bridging = (os.getenv("XL_LIBRARY_HOST_BRIDGING") or "") ~= ""
     local host_runtime = os.getenv("XL_LIBRARY_HOST_RUNTIME")
     if variant == "swift" then
         local swift = corpus.swift()
-        runtime = corpus.swift_armv7()
+        runtime, runtime_libraries = corpus.swift_armv7()
         os.execv(path.join(swift, "bin", "swiftc"), table.join({"-target", "armv7-apple-ios6.0", "-clang-target", "armv7-apple-ios6.0", "-sdk", e.sdk,
                                                      "-resource-dir", path.join(runtime, "lib", "swift"), "-I", path.join(runtime, "lib", "swift", "iphoneos"),
                                                      "-Xfrontend", "-current-swift-runtime",
@@ -309,7 +309,7 @@ function main(out, ...)
                                                      "-Xfrontend", "-disable-implicit-concurrency-module-import", "-Xfrontend", "-disable-implicit-string-processing-module-import",
                                                      "-parse-as-library", "-wmo", "-O", "-module-name", "RCHost", "-emit-object", "-o", o("hostswift.o")},
                                                      bridging and {"-DBRIDGING"} or {}, {path.join(here, "hostswift.swift")}))
-        table.join2(host_flags, {"-DRC_SWIFT_HOST", "-L", path.join(runtime, "lib", "swift", "iphoneos"), "-lswiftCore",
+        table.join2(host_flags, {"-DRC_SWIFT_HOST", "-L", runtime_libraries, "-lswiftCore",
                                   "-Wl,-rpath,@executable_path", o("hostswift.o")})
         if bridging then
             table.join2(host_flags, {"-DRC_BRIDGING", "-lswiftFoundation"})
@@ -339,7 +339,7 @@ function main(out, ...)
     device.copy(o("host"), remote .. "/xl-library-host")
     if runtime and not host_runtime then
         local found = {}
-        dependencies(o("host"), {path.join(runtime, "lib", "swift", "iphoneos"), corpus.libcxx_armv7()}, found)
+        dependencies(o("host"), {runtime_libraries, corpus.libcxx_armv7()}, found)
         for leaf, file in pairs(found) do
             os.cp(file, o("runtime-" .. leaf))
             os.runv("chmod", {"u+w", o("runtime-" .. leaf)})
