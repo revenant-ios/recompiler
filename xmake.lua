@@ -5,7 +5,7 @@ add_rules("mode.release", "mode.debug")
 add_rules("plugin.compile_commands.autoupdate", {outputdir = "build"})
 set_defaultmode("release")
 
-local toolchain = "ce4ec524df86c4fc5dd460dc552b68d925a5b24d"
+local toolchain = "5d9843199b8333c4df96713db9b4fa2957df3ac9"
 
 function revenant_toolchain_recipes()
     return "installed"
