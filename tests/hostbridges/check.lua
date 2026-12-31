@@ -37,7 +37,8 @@ function main(out, ...)
                            "CFDictionaryCreate", "CFSetAddValue", "CFSetContainsValue", "CFSetGetValue", "CFArrayAppendValue",
                            "CFArrayGetValueAtIndex", "CFArrayGetFirstIndexOfValue", "CFArrayContainsValue", "CFArrayCreate",
                            "NSMapInsert", "NSMapGet", "NSHashInsert", "NSHashGet", "CFRunLoopTimerCreate",
-                           "CFRunLoopTimerGetContext", "sysctl", "sysctlbyname"}) do
+                           "CFRunLoopTimerGetContext", "sysctl", "sysctlbyname",
+                           "clock_getres", "clock_gettime"}) do
         if not imports:find("_" .. name .. "\n", 1, true) then
             corpus.fail("the program does not import %s, so the check proves nothing about it", name)
         end

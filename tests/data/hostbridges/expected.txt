@@ -174,3 +174,24 @@ enumeration of 100 through a collection that forwards: 100 in order of 100, aske
 enumeration of an array of 100 changed at its 21st item raised 1, before its end 1
 enumeration of a set of 100 changed at its 21st member raised 1, before its end 1
 enumeration of a dictionary of 100 changed at its 21st key raised 1, before its end 1
+clock -1 refused -1 errno 22, read -1 errno 22
+clock 0 resolution 0 1000, read 0 errno 0
+clock 1 refused -1 errno 22, read -1 errno 22
+clock 2 refused -1 errno 22, read -1 errno 22
+clock 3 refused -1 errno 22, read -1 errno 22
+clock 4 resolution 0 42, read 0 errno 0
+clock 5 resolution 0 42, read 0 errno 0
+clock 6 resolution 0 1000, read 0 errno 0
+clock 7 refused -1 errno 22, read -1 errno 22
+clock 8 resolution 0 42, read 0 errno 0
+clock 9 resolution 0 42, read 0 errno 0
+clock 10 refused -1 errno 22, read -1 errno 22
+clock 11 refused -1 errno 22, read -1 errno 22
+clock 12 resolution 0 1000, read 0 errno 0
+clock 13 refused -1 errno 22, read -1 errno 22
+clock 14 refused -1 errno 22, read -1 errno 22
+clock 15 refused -1 errno 22, read -1 errno 22
+clock 16 resolution 0 42, read 0 errno 0
+clock 17 refused -1 errno 22, read -1 errno 22
+work of another thread is in the process clock 1 and not in this thread's 1
+the monotonic clock counts from the start of the system, asleep or not 1
