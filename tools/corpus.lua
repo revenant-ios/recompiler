@@ -13,12 +13,16 @@ function swift()
     raise("no revenant@swift install under %s carries its own legacy_layouts source cache (docs/reference/corpus.md says why it is needed)", path.join(package.installdir(), "s", "swift"))
 end
 
+local function nested(architecture, name)
+    local dir = path.join(os.projectdir(), "tests", architecture)
+    os.execv(os.programfile(), {"f", "-P", dir, "-p", "iphoneos", "-a", architecture, "-y"}, {curdir = dir})
+    local written = path.join(env().builddir, "recompiler", architecture .. "-" .. name .. ".txt")
+    os.execv(os.programfile(), {"lua", "-P", dir, path.join(os.projectdir(), "tests", "installdir.lua"), name, path.absolute(written)}, {curdir = dir})
+    return io.readfile(written)
+end
+
 function swift_armv7()
-    local dir = path.join(os.projectdir(), "tests", "armv7")
-    os.execv(os.programfile(), {"f", "-P", dir, "-p", "iphoneos", "-a", "armv7", "-y"}, {curdir = dir})
-    local written = path.join(env().builddir, "recompiler", "armv7-runtime.txt")
-    os.execv(os.programfile(), {"lua", "-P", dir, path.join(dir, "runtime.lua"), path.absolute(written)}, {curdir = dir})
-    local install = io.readfile(written)
+    local install = nested("armv7", "swift-runtime")
     local libraries = os.files(path.join(install, "share", "root", "**", "libswiftCore.dylib"))[1]
     if libraries and os.isfile(path.join(install, "lib", "swift", "iphoneos", "Swift.swiftmodule", "armv7-apple-ios.swiftmodule")) then
         return install, path.directory(libraries)
@@ -26,25 +30,21 @@ function swift_armv7()
     raise("the nested armv7 project's revenant@swift-runtime at %s carries no armv7 Swift runtime", install)
 end
 
-local function libcxx(architecture)
+function libcxx_armv7()
     local installs = os.dirs(path.join(package.installdir(), "l", "libcxx", "*", "*"))
     table.sort(installs)
     for index = #installs, 1, -1 do
         local lib = path.join(installs[index], "lib")
         if os.isfile(path.join(lib, "libc++.1.dylib")) and os.isfile(path.join(lib, "libc++abi.1.dylib")) and
-           os.iorunv("lipo", {"-info", path.join(lib, "libc++.1.dylib")}):find(architecture, 1, true) then
+           os.iorunv("lipo", {"-info", path.join(lib, "libc++.1.dylib")}):find("armv7", 1, true) then
             return lib
         end
     end
-    raise("no revenant@libcxx install under %s carries a %s libc++", path.join(package.installdir(), "l", "libcxx"), architecture)
-end
-
-function libcxx_armv7()
-    return libcxx("armv7")
+    raise("no revenant@libcxx install under %s carries an armv7 libc++", path.join(package.installdir(), "l", "libcxx"))
 end
 
 function libcxx_arm64()
-    return libcxx("arm64")
+    return path.join(nested("arm64", "libcxx"), "lib")
 end
 
 function setup(name, out)

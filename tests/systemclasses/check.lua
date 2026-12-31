@@ -1,5 +1,5 @@
 local layout = import("revenant.apple.device_layout", {anonymous = true})
-local BACKPORTS = layout.lib("org.revenant.backports")
+local BACKPORTS = layout.lib("org.revenant.backports") .. "/"
 
 local function imports(file)
     local found, weak = {}, {}
@@ -37,11 +37,10 @@ local function dependencies(file)
 end
 
 local function build_backports(e, corpus, o, here)
-    local sources = path.join(e.root, "frameworks", "Backports", "src")
     local folder = o("backports")
     os.mkdir(folder)
     local function object(source, name)
-        corpus.armv7(e, {"-fobjc-arc", "-w", "-I", sources, "-c", source, "-o", o(name .. ".o")})
+        corpus.armv7(e, {"-fobjc-arc", "-w", "-I", e.alias, "-c", source, "-o", o(name .. ".o")})
         return o(name .. ".o")
     end
     local function library(name, objects)
@@ -137,10 +136,13 @@ function main(out, ...)
         return
     end
 
-    local folder = os.getenv("REVENANT_ALIAS_LIBRARIES") or path.join(e.root, "build", "iphoneos", "armv7", "release")
+    local folder = os.getenv("REVENANT_ALIAS_LIBRARIES")
+    if not folder then
+        raise("the device part needs REVENANT_ALIAS_LIBRARIES, the folder with the armv7 Backports libraries that a checkout of revenant built")
+    end
     for _, name in ipairs({"Foundation", "UIKit"}) do
         if not os.isfile(path.join(folder, "lib" .. name .. "Backports.dylib")) then
-            raise("%s holds no lib%sBackports.dylib: build the Backports component, or name the folder with REVENANT_ALIAS_LIBRARIES", folder, name)
+            raise("%s holds no lib%sBackports.dylib: REVENANT_ALIAS_LIBRARIES names the folder of the built Backports component", folder, name)
         end
     end
     local fixed = translated(corpus, translate, o, "device", folder, false)
