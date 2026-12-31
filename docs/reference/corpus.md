@@ -221,7 +221,7 @@ runs each step and requires its `ok` names, `done` and `exit=0`. A C++ `throw` o
 ### libcxxexceptions
 
 C++ exceptions thrown and caught by guest code in a library (`XL_LIBRARY=1`) that carries the arm64 `libc++` and `libc++abi` of `revenant@libcxx`
-(`XL_CXX_LIBS` names another folder of the two) as guest images, loaded by a small armv7 host (`host.mm`, with the loader) that takes the step to run,
+(the nested project `tests/arm64` requires it; `XL_CXX_LIBS` names another folder of the two) as guest images, loaded by a small armv7 host (`host.mm`, with the loader) that takes the step to run,
 so each step runs in a process of its own with `MallocScribble=1 MallocGuardEdges=1`. The guest (`fixture.mm`, class `LibCxxExceptions`) has these steps:
 
 - `stepValue`: `throw` of an `int`, a `const char *`, a `std::string`, a `double`, `char`, `long`, `unsigned short` and `bool`, and a 32-byte struct caught by

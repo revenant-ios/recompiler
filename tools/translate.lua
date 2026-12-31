@@ -846,16 +846,12 @@ function translate(input, includes, out, images, opt)
 
     if stock and #backport_libs > 0 then
         local shadowed = {}
-        local shadow_list = getenv("XL_SHADOWED_CLASSES") or path.join(e.root, "frameworks", "Backports", "tools", "shadowed-classes.txt")
-        if os.isfile(shadow_list) then
-            for _, line in ipairs(readlines(shadow_list)) do
-                local class = line:match("^shadow (%S+) %S+ %S+$")
-                if class then
-                    shadowed[class] = true
-                end
+        local lowering = import("revenant.apple.lowered", {anonymous = true}).lowering_folder()
+        for _, line in ipairs(readlines(getenv("XL_SHADOWED_CLASSES") or path.join(lowering, "shadowed-classes.txt"))) do
+            local class = line:match("^shadow (%S+) %S+ %S+$")
+            if class then
+                shadowed[class] = true
             end
-        else
-            print("warning: %s is missing, so no class counts as shadowed and every class of the iOS 6 cache binds to the system", shadow_list)
         end
         bind_system_classes(e, out, binary, e.cache, stock, exports, shadowed,
                             table.join(framework_flags, {"-framework", "Foundation", "-framework", "CoreGraphics", "-framework", "UIKit", "-lobjc", "-lz"}, extra_libs),

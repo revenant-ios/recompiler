@@ -54,7 +54,7 @@ rebound to the system library the SDK links it from, unless one of these holds, 
 |---|---|
 | the class is not in `classes_armv7.json` of the iOS 6.0 cache (the deployment floor, `e.dyld`) | the system has no such class; the proxy registers one (`+load`) |
 | `XL_PROXY_CLASSES=1` | keeps every class on the Backports (no test checks it) |
-| the class is in [`frameworks/Backports/tools/shadowed-classes.txt`](https://github.com/revenant-ios/revenant/blob/main/frameworks/Backports/tools/shadowed-classes.txt) (`XL_SHADOWED_CLASSES` names another list) | the system class lacks members the proxy has, and the proxy is the one that has them |
+| the class is in `modules/revenant/apple/lowering/shadowed-classes.txt` of the pinned toolchain (`XL_SHADOWED_CLASSES` names another list) | the system class lacks members the proxy has, and the proxy is the one that has them |
 | a Backports library exports `___revenant_override_OBJC_CLASS_$_X` | the same marker `revenant.rebind` reads: the library says it replaces the system symbol |
 | the iOS 6.0 cache does not export the symbol from the library the SDK links it from (`OS_dispatch_queue`, `OS_dispatch_source` from `libSystem.B.dylib`) | a strong bind to a library that does not export it fails when dyld loads the image |
 | the SDK links no system library for the symbol | nothing to rebind to |
